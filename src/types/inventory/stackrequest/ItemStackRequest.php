@@ -26,6 +26,8 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 final class ItemStackRequest{
 	public const MAX_ACTIONS = 60;
 	public const MAX_FILTER_STRINGS = 256;
+	/** Maximum length in characters of each filter string, enforced by the vanilla client */
+	private const MAX_FILTER_STRING_LENGTH = 1000;
 
 	/**
 	 * @param ItemStackRequestAction[] $actions
@@ -101,7 +103,13 @@ final class ItemStackRequest{
 			}
 			$actions[] = self::readAction($in, $typeId);
 		}
-		$filterStrings = CommonTypes::readList($in, CommonTypes::getString(...), self::MAX_FILTER_STRINGS);
+		$filterStrings = CommonTypes::readList($in, static function(ByteBufferReader $in) : string{
+			$string = CommonTypes::getString($in);
+			if(strlen($string) > self::MAX_FILTER_STRING_LENGTH && mb_strlen($string, 'UTF-8') > self::MAX_FILTER_STRING_LENGTH){
+				throw new PacketDecodeException("Filter string exceeds maximum length of " . self::MAX_FILTER_STRING_LENGTH . " characters");
+			}
+			return $string;
+		}, self::MAX_FILTER_STRINGS);
 		$filterStringCause = LE::readSignedInt($in);
 		return new self($requestId, $actions, $filterStrings, $filterStringCause);
 	}
