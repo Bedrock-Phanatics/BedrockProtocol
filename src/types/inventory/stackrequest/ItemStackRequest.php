@@ -22,6 +22,8 @@ use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use function mb_strlen;
+use function strlen;
 
 final class ItemStackRequest{
 	public const MAX_ACTIONS = 60;
