@@ -16,6 +16,7 @@ parameters:
 		- tests/phpstan/DummyPacketHandler.php
 	scanFiles:
 		- tests/phpstan/stubs/qmath.stub
+		- tests/phpstan/stubs/bedwire.stub
 	stubFiles:
 		- tests/phpstan/stubs/JsonMapper.stub
 		- tests/phpstan/stubs/qmath.stub
