@@ -92,8 +92,7 @@ jobs:
         with:
           php-version: 8.4
           ini-values: xdebug.max_nesting_level=3000
-          tools: php-cs-fixer:3, php-config
-          extensions: encoding-pmmp/ext-encoding@1.0.0
+          tools: php-cs-fixer:3
 
       - name: Load Composer package cache
         uses: actions/cache@v4
@@ -103,7 +102,8 @@ jobs:
           restore-keys: "php-${{ matrix.php }}-composer-"
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --ignore-platform-req=ext-qmath --ignore-platform-req=ext-bedwire
+        #the generator only reflects on signatures, so it needs none of the extensions
+        run: composer install --prefer-dist --no-interaction --ignore-platform-reqs
 
       - name: Verify ::create() methods are up to date
         run: |
