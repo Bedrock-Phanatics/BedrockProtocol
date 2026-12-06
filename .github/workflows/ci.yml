@@ -90,7 +90,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@2.35.5
         with:
-          php-version: 8.2
+          php-version: 8.4
           ini-values: xdebug.max_nesting_level=3000
           tools: php-cs-fixer:3
           extensions: encoding-pmmp/ext-encoding@1.0.0
