@@ -17,8 +17,8 @@ namespace pocketmine\network\mcpe\protocol;
 use PHPUnit\Framework\TestCase;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\types\shape\PacketShapeData;
+use quark\math\Vector3;
 
 class DataPacketTest extends TestCase{
 

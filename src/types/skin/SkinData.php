@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\skin;
 
-use quark\color\Color;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
+use quark\color\Color;
 use Ramsey\Uuid\Uuid;
 
 class SkinData{

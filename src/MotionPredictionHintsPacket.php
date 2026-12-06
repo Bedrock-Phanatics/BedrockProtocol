@@ -16,8 +16,8 @@ namespace pocketmine\network\mcpe\protocol;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use quark\math\Vector3;
 
 class MotionPredictionHintsPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::MOTION_PREDICTION_HINTS_PACKET;

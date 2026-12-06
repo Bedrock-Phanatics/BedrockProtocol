@@ -16,9 +16,9 @@ namespace pocketmine\network\mcpe\protocol\types\entity;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
+use quark\math\Vector3;
 
 class Vec3MetadataProperty implements MetadataProperty{
 	use GetTypeIdFromConstTrait;

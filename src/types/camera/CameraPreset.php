@@ -18,10 +18,10 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
-use quark\math\Vector2;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\ControlScheme;
+use quark\math\Vector2;
+use quark\math\Vector3;
 
 final class CameraPreset{
 	public const AUDIO_LISTENER_TYPE_CAMERA = 0;

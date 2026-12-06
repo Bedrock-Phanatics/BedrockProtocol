@@ -19,12 +19,12 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
-use quark\color\Color;
-use quark\math\Vector2;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\PrimitiveShapesPacket;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use quark\color\Color;
+use quark\math\Vector2;
+use quark\math\Vector3;
 
 /**
  * @see PrimitiveShapesPacket

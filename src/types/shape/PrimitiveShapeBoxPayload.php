@@ -16,9 +16,9 @@ namespace pocketmine\network\mcpe\protocol\types\shape;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use quark\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
+use quark\math\Vector3;
 
 final class PrimitiveShapeBoxPayload extends PrimitiveShapePayload{
 	use GetTypeIdFromConstTrait;
