@@ -4,21 +4,64 @@ on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: "!contains(github.event.head_commit.message, '[ci skip]')"
     strategy:
       matrix:
-        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['8.4']
     name: Tests (PHP ${{ matrix.php }})
+    env:
+      NETHERNET_NATIVE_PREFIX: ${{ github.workspace }}/.native
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@2.32.0
+        uses: shivammathur/setup-php@2.35.5
         with:
           php-version: ${{ matrix.php }}
           ini-values: xdebug.max_nesting_level=3000
           extensions: encoding-pmmp/ext-encoding@1.0.0
+          tools: php-config
+
+      # The versions PHP-Binaries ships
+      - uses: actions/checkout@v4
+        with:
+          repository: Bedrock-Phanatics/ext-qmath
+          ref: 607450f6fc0510af371e82b8cde3859325d2388e
+          path: .ext-qmath
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Bedrock-Phanatics/ext-bedwire
+          ref: 3f722c27b43b98f3c6bff261930f2fe22286a946
+          path: .ext-bedwire
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+
+      - name: Fetch ext-bedwire packages
+        working-directory: .ext-bedwire
+        run: |
+          zig build --fetch
+          echo "NETHERNET_PACKAGE=$PWD/$(ls -d zig-pkg/nethernet-* | head -1)" >> "$GITHUB_ENV"
+
+      - id: native-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NETHERNET_NATIVE_PREFIX }}
+          key: libdatachannel-${{ runner.os }}-${{ hashFiles('.ext-bedwire/build.zig.zon') }}
+
+      - name: Build libdatachannel
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: sh "$NETHERNET_PACKAGE/tools/setup-native.sh"
+
+      - name: Build extensions
+        run: |
+          (cd .ext-qmath && zig build -Doptimize=ReleaseSafe -Dphp-include-dir="$(php-config --include-dir)")
+          (cd .ext-bedwire && zig build -Doptimize=ReleaseSafe -Dphp-include-dir="$(php-config --include-dir)")
+          printf 'extension=%s\nextension=%s\n' "$PWD/.ext-qmath/modules/qmath.so" "$PWD/.ext-bedwire/zig-out/modules/bedwire.so" | sudo tee "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-quark.ini"
+          php -r 'exit(extension_loaded("qmath") && extension_loaded("bedwire") ? 0 : 1);'
 
       - name: Load Composer package cache
         uses: actions/cache@v4
@@ -62,7 +105,7 @@ jobs:
           restore-keys: "php-${{ matrix.php }}-composer-"
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction
+        run: composer install --prefer-dist --no-interaction --ignore-platform-req=ext-qmath --ignore-platform-req=ext-bedwire
 
       - name: Verify ::create() methods are up to date
         run: |
