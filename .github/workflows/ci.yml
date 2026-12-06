@@ -92,7 +92,7 @@ jobs:
         with:
           php-version: 8.4
           ini-values: xdebug.max_nesting_level=3000
-          tools: php-cs-fixer:3
+          tools: php-cs-fixer:3, php-config
           extensions: encoding-pmmp/ext-encoding@1.0.0
 
       - name: Load Composer package cache
