@@ -7,6 +7,7 @@
         "ext-bedwire": "^0.5.0",
         "ext-encoding": "~1.0.0",
         "ext-json": "*",
+        "ext-mbstring": "*",
         "ext-qmath": "^0.3.0",
         "pocketmine/binaryutils": "^0.2.0",
         "pocketmine/nbt": "^1.0.0",

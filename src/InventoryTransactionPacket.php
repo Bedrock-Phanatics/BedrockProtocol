@@ -59,17 +59,7 @@ class InventoryTransactionPacket extends DataPacket implements ClientboundPacket
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requestId = CommonTypes::readLegacyItemStackRequestId($in);
 
-		$this->requestChangedSlots = CommonTypes::readOptional($in, static function(ByteBufferReader $in) : array{
-			$result = [];
-			$len = VarInt::readUnsignedInt($in);
-			if($len > InventoryTransactionChangedSlotsHack::MAX_CHANGED_CONTAINERS){
-				throw new PacketDecodeException("Too many list entries", observed: $len, limit: InventoryTransactionChangedSlotsHack::MAX_CHANGED_CONTAINERS);
-			}
-			for($i = 0; $i < $len; ++$i){
-				$result[] = InventoryTransactionChangedSlotsHack::read($in);
-			}
-			return $result;
-		});
+		$this->requestChangedSlots = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : array => CommonTypes::readList($in, InventoryTransactionChangedSlotsHack::read(...), InventoryTransactionChangedSlotsHack::MAX_CHANGED_CONTAINERS));
 
 		$transactionType = VarInt::readUnsignedInt($in);
 		$this->trData = match($transactionType) {
