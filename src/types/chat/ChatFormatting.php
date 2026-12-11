@@ -20,6 +20,7 @@ use pmmp\encoding\DataDecodeException;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function mb_strlen;
+use function strlen;
 
 final class ChatFormatting{
 	private const MAX_AFFIX_LENGTH = 64;
@@ -36,8 +37,8 @@ final class ChatFormatting{
 	 * @throws DataDecodeException
 	 */
 	private static function readAffix(ByteBufferReader $in) : string{
-		$affix = CommonTypes::getString($in);
-		if(mb_strlen($affix, 'UTF-8') > self::MAX_AFFIX_LENGTH){
+		$affix = CommonTypes::getBoundedString($in, self::MAX_AFFIX_LENGTH * 4);
+		if(strlen($affix) > self::MAX_AFFIX_LENGTH && mb_strlen($affix, 'UTF-8') > self::MAX_AFFIX_LENGTH){
 			throw new PacketDecodeException("Chat formatting affix exceeds the maximum length of " . self::MAX_AFFIX_LENGTH);
 		}
 		return $affix;

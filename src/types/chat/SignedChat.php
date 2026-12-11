@@ -20,6 +20,7 @@ use pmmp\encoding\DataDecodeException;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function mb_strlen;
+use function strlen;
 
 final class SignedChat{
 	private const MAX_KEY_ID_LENGTH = 128;
@@ -27,7 +28,7 @@ final class SignedChat{
 	private const MAX_MESSAGE_ID_LENGTH = 64;
 	private const MAX_SCAN_TEXT_LENGTH = 512;
 	private const MAX_REDACTED_TEXT_LENGTH = 512;
-	private const MAX_AUTHOR_NAME_LENGTH = 192;
+	private const MAX_AUTHOR_NAME_BYTES = 192;
 	private const MAX_SIGNATURE_LENGTH = 256;
 
 	public function __construct(
@@ -59,8 +60,8 @@ final class SignedChat{
 	 * @throws DataDecodeException
 	 */
 	private static function readString(ByteBufferReader $in, string $name, int $maxLength) : string{
-		$string = CommonTypes::getString($in);
-		if(mb_strlen($string, 'UTF-8') > $maxLength){
+		$string = CommonTypes::getBoundedString($in, $maxLength * 4);
+		if(strlen($string) > $maxLength && mb_strlen($string, 'UTF-8') > $maxLength){
 			throw new PacketDecodeException("$name exceeds the maximum length of $maxLength");
 		}
 		return $string;
@@ -79,7 +80,7 @@ final class SignedChat{
 		$messageId = self::readString($in, "Message ID", self::MAX_MESSAGE_ID_LENGTH);
 		$scanText = self::readString($in, "Scan text", self::MAX_SCAN_TEXT_LENGTH);
 		$redactedText = self::readString($in, "Redacted text", self::MAX_REDACTED_TEXT_LENGTH);
-		$authorName = self::readString($in, "Author name", self::MAX_AUTHOR_NAME_LENGTH);
+		$authorName = CommonTypes::getBoundedString($in, self::MAX_AUTHOR_NAME_BYTES);
 		$signature = self::readString($in, "Signature", self::MAX_SIGNATURE_LENGTH);
 
 		return new self(
@@ -94,12 +95,15 @@ final class SignedChat{
 	}
 
 	public function write(ByteBufferWriter $out) : void{
+		if(strlen($this->authorName) > self::MAX_AUTHOR_NAME_BYTES){
+			throw new \InvalidArgumentException("Author name exceeds " . self::MAX_AUTHOR_NAME_BYTES . " bytes");
+		}
 		self::writeString($out, "Key ID", self::MAX_KEY_ID_LENGTH, $this->keyId);
 		self::writeString($out, "Sender ID", self::MAX_SENDER_ID_LENGTH, $this->senderId);
 		self::writeString($out, "Message ID", self::MAX_MESSAGE_ID_LENGTH, $this->messageId);
 		self::writeString($out, "Scan text", self::MAX_SCAN_TEXT_LENGTH, $this->scanText);
 		self::writeString($out, "Redacted text", self::MAX_REDACTED_TEXT_LENGTH, $this->redactedText);
-		self::writeString($out, "Author name", self::MAX_AUTHOR_NAME_LENGTH, $this->authorName);
+		CommonTypes::putString($out, $this->authorName);
 		self::writeString($out, "Signature", self::MAX_SIGNATURE_LENGTH, $this->signature);
 	}
 }

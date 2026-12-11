@@ -20,6 +20,7 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\chat\ChatFormatting;
 use pocketmine\network\mcpe\protocol\types\chat\SignedChat;
 use function mb_strlen;
+use function strlen;
 
 class ChatPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::CHAT_PACKET;
@@ -51,8 +52,8 @@ class ChatPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 	 * @throws PacketDecodeException
 	 */
 	private static function readRoomId(ByteBufferReader $in) : string{
-		$roomId = CommonTypes::getString($in);
-		if(mb_strlen($roomId, 'UTF-8') > self::MAX_ROOM_ID_LENGTH){
+		$roomId = CommonTypes::getBoundedString($in, self::MAX_ROOM_ID_LENGTH * 4);
+		if(strlen($roomId) > self::MAX_ROOM_ID_LENGTH && mb_strlen($roomId, 'UTF-8') > self::MAX_ROOM_ID_LENGTH){
 			throw new PacketDecodeException("Room ID exceeds the maximum length of " . self::MAX_ROOM_ID_LENGTH);
 		}
 		return $roomId;

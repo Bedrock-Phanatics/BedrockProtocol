@@ -26,6 +26,7 @@ use function count;
 
 class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::RESOURCE_PACK_STACK_PACKET;
+	private const KNOWN_EDITOR_PACK_TYPES = EditorPackType::CORE | EditorPackType::ANNOTATION;
 
 	/** @var ResourcePackStackEntry[] */
 	public array $resourcePackStack = [];
@@ -57,9 +58,15 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 		$this->baseGameVersion = CommonTypes::getString($in);
 		$this->experiments = Experiments::read($in);
 		$this->editorPackTypes = Byte::readUnsigned($in);
+		if(($this->editorPackTypes & ~self::KNOWN_EDITOR_PACK_TYPES) !== 0){
+			throw new PacketDecodeException("Unknown editor pack type flags");
+		}
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
+		if(($this->editorPackTypes & ~self::KNOWN_EDITOR_PACK_TYPES) !== 0){
+			throw new \InvalidArgumentException("Unknown editor pack type flags");
+		}
 		CommonTypes::putBool($out, $this->mustAccept);
 
 		VarInt::writeUnsignedInt($out, count($this->resourcePackStack));

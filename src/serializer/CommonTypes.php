@@ -83,6 +83,18 @@ final class CommonTypes{
 		return $in->readByteArray(VarInt::readUnsignedInt($in));
 	}
 
+	/**
+	 * @throws DataDecodeException
+	 * @throws PacketDecodeException
+	 */
+	public static function getBoundedString(ByteBufferReader $in, int $maxBytes) : string{
+		$length = VarInt::readUnsignedInt($in);
+		if($length > $maxBytes){
+			throw new PacketDecodeException("String exceeds maximum byte length", observed: $length, limit: $maxBytes);
+		}
+		return $in->readByteArray($length);
+	}
+
 	public static function putString(ByteBufferWriter $out, string $v) : void{
 		VarInt::writeUnsignedInt($out, strlen($v));
 		$out->writeByteArray($v);

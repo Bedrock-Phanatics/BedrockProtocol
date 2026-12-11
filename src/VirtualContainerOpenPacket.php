@@ -21,9 +21,11 @@ use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 use function count;
+use function strlen;
 
 class VirtualContainerOpenPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::VIRTUAL_CONTAINER_OPEN_PACKET;
+	private const MAX_TITLE_BYTES = 256;
 
 	private int $containerId;
 	private int $sessionId;
@@ -63,7 +65,10 @@ class VirtualContainerOpenPacket extends DataPacket implements ClientboundPacket
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->containerId = Byte::readUnsigned($in);
 		$this->sessionId = VarInt::readUnsignedLong($in);
-		$this->title = CommonTypes::getString($in);
+		if($this->sessionId === 0){
+			throw new PacketDecodeException("Virtual container session ID must be nonzero");
+		}
+		$this->title = CommonTypes::getBoundedString($in, self::MAX_TITLE_BYTES);
 		$this->slots = CommonTypes::readList($in, CommonTypes::getItemStackWrapper(...), ListSizeLimits::VIRTUAL_CONTAINER_OPEN_SLOTS);
 		if(count($this->slots) < 1){
 			throw new PacketDecodeException("Virtual container must have at least 1 slot");
@@ -71,12 +76,19 @@ class VirtualContainerOpenPacket extends DataPacket implements ClientboundPacket
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
+		if($this->sessionId === 0){
+			throw new \InvalidArgumentException("Virtual container session ID must be nonzero");
+		}
+		if(strlen($this->title) > self::MAX_TITLE_BYTES){
+			throw new \InvalidArgumentException("Virtual container title exceeds " . self::MAX_TITLE_BYTES . " bytes");
+		}
+		$slotCount = count($this->slots);
+		if($slotCount < 1 || $slotCount > ListSizeLimits::VIRTUAL_CONTAINER_OPEN_SLOTS){
+			throw new \InvalidArgumentException("Virtual container slot count must be between 1 and " . ListSizeLimits::VIRTUAL_CONTAINER_OPEN_SLOTS);
+		}
 		Byte::writeUnsigned($out, $this->containerId);
 		VarInt::writeUnsignedLong($out, $this->sessionId);
 		CommonTypes::putString($out, $this->title);
-		if(count($this->slots) < 1){
-			throw new \InvalidArgumentException("Virtual container must have at least 1 slot");
-		}
 		CommonTypes::writeList($out, $this->slots, CommonTypes::putItemStackWrapper(...));
 	}
 

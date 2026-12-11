@@ -32,6 +32,7 @@ class NetworkSettingsPacket extends DataPacket implements ClientboundPacket{
 
 	public const COMPRESS_NOTHING = 0;
 	public const COMPRESS_EVERYTHING = 1;
+	private const NO_COMPRESSION = 0xffff;
 
 	private int $compressionThreshold;
 	private CompressionAlgorithm $compressionAlgorithm;
@@ -74,7 +75,12 @@ class NetworkSettingsPacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->compressionThreshold = LE::readUnsignedShort($in);
-		$this->compressionAlgorithm = CompressionAlgorithm::fromPacket(LE::readUnsignedShort($in));
+		$this->compressionAlgorithm = match(LE::readUnsignedShort($in)){
+			CompressionAlgorithm::ZLIB->value => CompressionAlgorithm::ZLIB,
+			CompressionAlgorithm::SNAPPY->value => CompressionAlgorithm::SNAPPY,
+			self::NO_COMPRESSION => CompressionAlgorithm::NONE,
+			default => throw new PacketDecodeException("Unsupported network settings compression algorithm"),
+		};
 		$this->enableClientThrottling = CommonTypes::getBool($in);
 		$this->clientThrottleThreshold = Byte::readUnsigned($in);
 		$this->clientThrottleScalar = LE::readFloat($in);
@@ -83,7 +89,7 @@ class NetworkSettingsPacket extends DataPacket implements ClientboundPacket{
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
 		LE::writeUnsignedShort($out, $this->compressionThreshold);
-		LE::writeUnsignedShort($out, $this->compressionAlgorithm->value);
+		LE::writeUnsignedShort($out, $this->compressionAlgorithm === CompressionAlgorithm::NONE ? self::NO_COMPRESSION : $this->compressionAlgorithm->value);
 		CommonTypes::putBool($out, $this->enableClientThrottling);
 		Byte::writeUnsigned($out, $this->clientThrottleThreshold);
 		LE::writeFloat($out, $this->clientThrottleScalar);
